@@ -1,0 +1,19 @@
+[package]
+name = "valorant-decloak"
+version = "3.0.0"
+edition = "2024"
+
+[dependencies]
+base64 = "0.23.1"
+discord-rich-presence = "1.1.0"
+eframe = "0.37.0"
+egui_extras = { version = "0.37.0", features = ["all_loaders"] }
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["blocking", "json", "rustls", "gzip"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+tiny_http = "0.12.0"
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
+
+[build-dependencies]
+winresource = "0.1.34"

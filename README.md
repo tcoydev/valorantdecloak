@@ -4,8 +4,9 @@
 [![Downloads][downloads-shield]][downloads-url]
 
 Valorant Decloak shows the names (including hidden/streamer-mode players),
-ranks, peak ranks, and stats of the players in your game in a local web panel
-while VALORANT is open. There is no license/HWID check, the program runs
+ranks, peak ranks, and stats of the players in your game in a native desktop
+window while VALORANT is open. It is written in Rust (egui) and ships as a single
+`.exe`; no Python, browser, or webview is needed. There is no license/HWID check, the program runs
 entirely locally, and the interface is in Turkish.
 
 ---
@@ -37,13 +38,16 @@ Clicking "Skins" on a player opens their in-match loadout:
 
 ## Features
 
-- **Local web panel**: Everything is shown in a native window (webview) that
-  opens alongside the game, so there's no need to open a separate browser tab.
-  Closing the panel window closes the program as well. If pywebview isn't
-  available, the panel automatically falls back to your default browser.
+- **Native desktop panel**: Everything is shown in a native window that opens
+  alongside the game. When VALORANT is not running the panel says so and
+  connects automatically once the game starts. Only one copy runs at a time.
+- **Settings window**: The gear button in the header edits the Henrik API key,
+  Discord Rich Presence, peak rank act, and the network panel; changes apply
+  immediately without a restart.
+- **Network panel (optional)**: When enabled, the panel can also be opened from
+  a phone or tablet on the same Wi-Fi in its browser (shown in Settings).
 - **Hidden name resolution (decloak)**: Real nicknames of streamer-mode/hidden
-  players are resolved via the Henrik API (set `henrikdev_api_key` in
-  `config.json`); if that fails, a plain `Gizli` label is shown, and clicking it
+  players are resolved via the Henrik API (set the key in Settings); if that fails, a plain `Gizli` label is shown, and clicking it
   copies the player's PUUID.
 - **Account level**: The level Riot reports is used as-is. Only when Riot hides
   it (it comes back as `0`, empty, or `N/A`) is the level looked up through the
@@ -54,8 +58,9 @@ Clicking "Skins" on a player opens their in-match loadout:
   no competitive matches (or when Riot returns an error) show no K/D/HS at all.
 - **Loads in the background**: The panel opens immediately with names, ranks, and
   peak ranks; slower data (stats, hidden names, levels) is filled in as it
-  arrives. Rank and agent icons are retried automatically and cached in your
-  browser, so a slow `valorant-api.com` does not leave them blank.
+  arrives. `valorant-api.com` data and images are cached on disk
+  (`%LOCALAPPDATA%ValorantDecloakcache`), so later launches are fast and
+  work even when the site is slow.
 - **No license/HWID check**: The program runs entirely locally without
   connecting to any license server.
 - **Turkish interface**: All messages and game modes shown in the panel are in
@@ -77,33 +82,27 @@ Clicking "Skins" on a player opens their in-match loadout:
 
 ### Running from source:
 
-1) Download Python [3.11](https://www.python.org/downloads/release/python-3119/) or [3.10](https://www.python.org/downloads/release/python-31011/), make sure it is added to the PATH. (This is an option on installation.)
+1) Install [Rust](https://rustup.rs) and the Visual Studio C++ Build Tools.
 2) Download the [source](https://github.com/tcoydev/valorantdecloak/archive/refs/heads/main.zip).
-3) Run **`INSTALL.bat`** file (or use `pip install -r requirements.txt` in the terminal)
-4) Run **`START.bat`** file (or use `python main.py` in the terminal)
+3) Run **`START.bat`**. It builds the program on first run (`BUILD.bat`) and starts it.
 
-You can also run `python main.py --config` to open the interactive settings menu.
-
-### Compiling from source code:
-
-1) `pip install cx_Freeze`
-2) `python setup.py build`
-3) Open the new Build folder and find `Decloak.exe`.
+The executable is `rust-app	argeteleasealorant-decloak.exe`. Run it with
+`--demo` to see the interface with sample data while VALORANT is closed.
 
 
 ## Configuration
 
-Settings live in `config.json` (created with defaults on first run). You can edit
-it by hand or run `python main.py --config` for the interactive menu.
+Settings live in `config.json` next to where the program is started (created
+with defaults on first run). Everything can be changed from the Settings window.
 
 | Key | Default | Description |
 | --- | --- | --- |
 | `henrikdev_api_key` | `""` | [HenrikDEV API key](https://api.henrikdev.xyz/dashboard/api-keys/). Needed to resolve hidden names and hidden levels. `YOUR_APIKEY` is treated as "no key". |
-| `port` | `1100` | Port of the local web panel. |
-| `weapon` | `"Vandal"` | Weapon whose skin is shown for each player. |
-| `cooldown` | `10` | Legacy setting; only `0` has an effect (waits for Enter between refreshes when a console is attached). |
+| `port` | `1100` | Port of the optional network panel. |
+| `lang` | `"tr"` | Interface language (`tr` / `en`). |
 | `flags.peak_rank_act` | `true` | Show the act the peak rank was reached in (e.g. `e5a2`) next to the peak rank icon. |
 | `flags.discord_rpc` | `true` | Enable Discord Rich Presence. |
+| `flags.lan_panel` | `false` | Serve the panel on the local network for phones/tablets. |
 
 Free Henrik API keys are limited to roughly 30 requests per minute. Successful
 lookups are cached for an hour and failed ones are retried after 30 seconds.
@@ -111,8 +110,9 @@ lookups are cached for an hour and failed ones are retried after 30 seconds.
 ## Developing the panel
 
 The panel UI is a React + Tailwind + [shadcn/ui](https://ui.shadcn.com) app whose
-source lives in `panel-src/`. `web/` only holds the compiled output that the
-Python server serves, so end users need no Node.js.
+source lives in `panel-src/`. `web/` holds the compiled output, which is
+embedded into the executable and served by the optional network panel, so end
+users need no Node.js. Rebuild the Rust app after changing it.
 
 ```bash
 cd panel-src
