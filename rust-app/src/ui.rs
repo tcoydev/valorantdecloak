@@ -1,4 +1,4 @@
-//! Yerel masaüstü paneli (egui). Orijinal web panelinin (panel-src) görünümünü taklit eder.
+//! Yerel masaüstü paneli (egui). Eski web panelinin (web/) görünümünü taklit eder.
 
 use std::collections::HashMap;
 use std::sync::Arc;

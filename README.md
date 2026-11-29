@@ -107,21 +107,11 @@ with defaults on first run). Everything can be changed from the Settings window.
 Free Henrik API keys are limited to roughly 30 requests per minute. Successful
 lookups are cached for an hour and failed ones are retried after 30 seconds.
 
-## Developing the panel
+## Network panel files
 
-The panel UI is a React + Tailwind + [shadcn/ui](https://ui.shadcn.com) app whose
-source lives in `panel-src/`. `web/` holds the compiled output, which is
-embedded into the executable and served by the optional network panel, so end
-users need no Node.js. Rebuild the Rust app after changing it.
-
-```bash
-cd panel-src
-npm install
-npm run dev      # hot reload; /data, /info, /quit, /lang are proxied to localhost:1100
-npm run build    # compiles into ../web (commit the result)
-```
-
-Add new shadcn components with `npx shadcn@latest add <name>`.
+`web/` holds the compiled browser panel used by the optional network panel.
+It is embedded into the executable at build time, so it only needs to exist
+when building.
 
 ## What about that Tweet?
 

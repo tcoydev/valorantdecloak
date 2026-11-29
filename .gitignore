@@ -27,6 +27,3 @@ tracker_cache.json
 Thumbs.db
 .DS_Store
 
-# Panel kaynak (Vite) bağımlılıkları
-panel-src/node_modules/
-panel-src/*.tsbuildinfo
